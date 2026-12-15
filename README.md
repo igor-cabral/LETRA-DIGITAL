@@ -106,3 +106,10 @@ Veja o passo a passo em [PUBLICAR.md](PUBLICAR.md): banco no Supabase, Worker no
 - Rodapé "Desenvolvido por Igor Cabral" em todas as telas, menos na projeção dos slides.
 - Interface renovada: cabeçalho claro, cartões, botões com ícones, animações suaves (desligam sozinhas se o aparelho pedir menos movimento).
 - Logos em `public/img/`: `ld-mark.svg`, `paroquia-colorida.png`, `igor-cabral.png`.
+
+## Instalar como aplicativo (PWA)
+
+- Computador (Chrome ou Edge): ícone de instalar na barra de endereço, ou menu → "Instalar LetraDigital".
+- Android (Chrome): menu → "Instalar aplicativo".
+- iPhone e iPad (Safari): Compartilhar → "Adicionar à Tela de Início".
+- Os ícones ficam em `public/icons-pwa/` (e `public/apple-touch-icon.png`), gerados a partir de `public/img/ld-mark.svg`. O manifesto é `public/manifest.webmanifest`.
