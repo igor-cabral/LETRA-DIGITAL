@@ -4,7 +4,7 @@ const CONFIG = {
   avisoDeImagem: true       // slide fixo sobre registro de imagens, logo após a capa
 };
 const AVISO_CORES = ["#60CAF3","#F2AA84","#E59EDD","#A6CAEC","#E0B34A","#B4E5A2","#D86DCB","#FFFF00","#4E95D9"];
-const AVISO_ICONES = {presepio:"Presépio",formatura:"Formatura",confissao:"Confissão",menino:"Menino Jesus",casa:"Casa",vigilia:"Vigília",alerta:"Atenção",calendario:"Calendário",cookie:"Cookies"};
+const AVISO_ICONES = {presepio:"Presépio",formatura:"Formatura",confissao:"Confissão",menino:"Menino Jesus",casa:"Casa",vigilia:"Vigília",alerta:"Atenção",calendario:"Calendário",cookie:"Cookies",ajuda:"Ajuda",aliancas:"Alianças",bandeirinhas:"Bandeirinhas",batismo:"Batismo",biblia:"Bíblia",cesta:"Cesta",chama:"Chama",coracao:"Coração",crianca:"Criança",cruz:"Cruz",custodia:"Custódia",calice:"Cálice",documento:"Documento",estrela:"Estrela",hostia:"Hóstia",igreja:"Igreja",local:"Local",maria:"Maria",megafone:"Megafone",microfone:"Microfone",maos:"Mãos",musica:"Música",peixe:"Peixe",pessoas:"Pessoas",pomba:"Pomba",presente:"Presente",pao:"Pão",ramo:"Ramos",refeicao:"Refeição",relogio:"Relógio",sino:"Sino",terco:"Terço",vela:"Vela",onibus:"Ônibus"};
 const NOVENA = `NOVENA A NOSSA SENHORA DE FÁTIMA
 
 Dirigente: A Vós Mãe e Rainha que em Fátima apareceu a vossos filhos, recorremos com fé, amor e devoção nesta novena! Pedi Mãe a seu Filho Jesus por nossas intenções e especialmente pelas nossas famílias! Dai-nos saúde e paz! Fazei que em todos os corações se fortaleça a confiança no amor de Deus e a fidelidade à Igreja!
