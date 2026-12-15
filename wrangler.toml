@@ -1,0 +1,18 @@
+name = "letradigital"
+main = "src/index.js"
+compatibility_date = "2026-12-14"
+routes = [{ pattern = "letradigital.igorcabral.dev.br", custom_domain = true }]
+
+# só a API passa pelo Worker; telas, fontes e imagens saem direto, sem gastar o limite diário
+[assets]
+directory = "./public"
+binding = "ASSETS"
+run_worker_first = ["/api/*"]
+
+[vars]
+APP_NAME = "LetraDigital"
+SUPABASE_URL = "https://utunygxjodqftllsziwb.supabase.co"
+# as senhas e a chave secreta NÃO ficam aqui: cadastre como "Secret" no painel do Cloudflare
+
+[triggers]
+crons = ["17 * * * *"]
