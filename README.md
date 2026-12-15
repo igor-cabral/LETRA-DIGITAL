@@ -99,3 +99,10 @@ Veja o passo a passo em [PUBLICAR.md](PUBLICAR.md): banco no Supabase, Worker no
 - Menos pedidos ao servidor: uma consulta única por segundo na apresentação, celular com a tela apagada não consulta, e só a API passa pelo Worker (telas e imagens saem direto).
 - Limpeza das missas vencidas também de hora em hora, por agendamento do Cloudflare.
 - Envios de slide em fila, para a internet não aplicar um slide antigo depois do novo.
+
+## O que mudou na v0.5.0 (visual)
+
+- Nova logo da LetraDigital, com a logo colorida da paróquia ao lado (exceto na tela do projetor).
+- Rodapé "Desenvolvido por Igor Cabral" em todas as telas, menos na projeção dos slides.
+- Interface renovada: cabeçalho claro, cartões, botões com ícones, animações suaves (desligam sozinhas se o aparelho pedir menos movimento).
+- Logos em `public/img/`: `ld-mark.svg`, `paroquia-colorida.png`, `igor-cabral.png`.

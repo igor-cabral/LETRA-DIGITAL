@@ -21,7 +21,7 @@ const salt = randomBytes(16);
 db.prepare("INSERT OR IGNORE INTO ministries(id,name,login,password_hash) VALUES('ministerio-teste','Ministério de Teste','ministerio',?)")
   .run(`${salt.toString("base64")}:${pbkdf2Sync("ministerio1234", salt, 100000, 32, "sha256").toString("base64")}`);
 
-const types = { html: "text/html; charset=utf-8", js: "text/javascript; charset=utf-8", css: "text/css; charset=utf-8", png: "image/png", otf: "font/otf", ttf: "font/ttf", txt: "text/plain; charset=utf-8" };
+const types = { html: "text/html; charset=utf-8", js: "text/javascript; charset=utf-8", css: "text/css; charset=utf-8", png: "image/png", svg: "image/svg+xml", otf: "font/otf", ttf: "font/ttf", txt: "text/plain; charset=utf-8" };
 const assets = { fetch: async req => {
   const dir = path.join(root, "public");
   let file = path.join(dir, decodeURIComponent(new URL(req.url).pathname));

@@ -24,9 +24,30 @@ async function api(path, opts={}) {
   return data;
 }
 function toast(msg){let el=$(".toast");if(!el){el=document.createElement("div");el.className="toast";document.body.append(el);}el.textContent=msg;clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.remove(),3000);}
-function brand(){return `<div class="brand"><span class="brand-mark">♪</span>LetraDigital</div>`;}
-function shell(title,content,extra=""){app.innerHTML=`<header>${brand()}<div class="row"><span class="hide-mobile">${esc(title)}</span><button data-action="logout">Sair</button></div></header><main>${content}</main>${extra}`;}
-function loginView(){app.innerHTML=`<div class="login-wrap"><form class="card login" id="login-form">${brand()}<h1 style="font-size:23px;margin-bottom:7px">Acesse sua conta</h1><p class="muted" style="margin-bottom:22px">Organização e projeção das celebrações.</p><div class="field"><label>Login</label><input name="login" autocomplete="username" required placeholder="Seu usuário"></div><div class="field"><label>Senha</label><input name="password" type="password" autocomplete="current-password" required placeholder="Sua senha"></div><button class="primary" type="submit">Entrar</button><p class="muted" id="login-error"></p></form></div>`;}
+const IC={
+  edit:'<path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/>',
+  trash:'<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v5M14 11v5"/>',
+  play:'<path d="M7 4l13 8-13 8z"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  up:'<path d="M6 15l6-6 6 6"/>',down:'<path d="M6 9l6 6 6-6"/>',
+  key:'<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/>',
+  back:'<path d="M15 5l-7 7 7 7"/>',
+  next:'<path d="M9 5l7 7-7 7"/>',
+  moon:'<path d="M20 14.5A8 8 0 019.5 4a8 8 0 1010.5 10.5z"/>',
+  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  prev2:'<path d="M18 17l-6-5 6-5M11 17l-6-5 6-5"/>',next2:'<path d="M6 7l6 5-6 5M13 7l6 5-6 5"/>',
+  stop:'<rect x="6" y="6" width="12" height="12" rx="2"/>'
+};
+const ic=n=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
+// LetraDigital + paróquia lado a lado (no projetor, só a LetraDigital)
+function brand(){
+  const ld=`<span class="brand-ld"><img class="brand-mark" src="/img/ld-mark.svg" alt=""><span class="brand-name"><b>Letra</b><i>Digital</i></span></span>`;
+  if(me?.role==="projector")return `<div class="brand">${ld}</div>`;
+  return `<div class="brand">${ld}<span class="brand-sep"></span><img class="brand-paroquia" src="/img/paroquia-colorida.png" alt="Paróquia Nossa Senhora de Fátima"></div>`;
+}
+const credit=()=>`<footer class="credit"><span>Desenvolvido por</span><img src="/img/igor-cabral.png" alt="Igor Cabral — design &amp; web"></footer>`;
+function shell(title,content,extra=""){app.innerHTML=`<header>${brand()}<div class="hdr-right"><span class="who hide-mobile">${esc(title)}</span><button data-action="logout">Sair</button></div></header><main class="page-in">${content}</main>${extra}${credit()}`;}
+function loginView(){app.innerHTML=`<div class="login-wrap"><div class="login-hero">${brand()}</div><form class="card login" id="login-form"><h1 style="font-size:23px;margin-bottom:7px">Acesse sua conta</h1><p class="muted" style="margin-bottom:22px">Organização e projeção das celebrações.</p><div class="field"><label>Login</label><input name="login" autocomplete="username" required placeholder="Seu usuário"></div><div class="field"><label>Senha</label><input name="password" type="password" autocomplete="current-password" required placeholder="Sua senha"></div><button class="primary" type="submit">Entrar</button><p class="muted" id="login-error"></p></form>${credit()}</div>`;}
 async function refresh(){
   await fontsReady;
   const newRev=(await api("/rev")).rev;
@@ -45,8 +66,8 @@ function readOffline(){try{return JSON.parse(localStorage.getItem(OFFLINE_KEY));
 function dateTime(m){return new Date(`${m.date}T${m.time}:00`);}
 function controlAvailable(m){const delta=dateTime(m).getTime()-Date.now();return delta<=5*60*1000 && delta>=-5*60*60*1000;}
 function coordView(){
-  const ministryRows=ministries.map(m=>`<div class="item"><div class="item-main"><div class="item-title">${esc(m.name)}</div><div class="muted">Login: <b>${esc(m.login)}</b></div></div><div class="row"><button data-action="reset-pass" data-id="${m.id}">Nova senha</button><button class="danger" data-action="delete-min" data-id="${m.id}">Excluir</button></div></div>`).join("")||`<div class="empty">Nenhum ministério cadastrado.</div>`;
-  const massRows=masses.map(m=>`<div class="item"><div class="item-main"><div class="item-title">${brDate(m.date)} • ${esc(m.time)} — ${esc(m.title)}</div><div class="muted">${esc(m.ministry_name||"Sem ministério atribuído")}</div></div><div class="row"><button data-action="edit-missa" data-id="${m.id}">Editar</button><button class="danger" data-action="delete-mass" data-id="${m.id}">Excluir</button></div></div>`).join("")||`<div class="empty">Nenhuma missa cadastrada.</div>`;
+  const ministryRows=ministries.map(m=>`<div class="item"><div class="item-main"><div class="item-title">${esc(m.name)}</div><div class="muted">Login: <b>${esc(m.login)}</b></div></div><div class="row"><button data-action="reset-pass" data-id="${m.id}">${ic("key")}Nova senha</button><button class="danger" data-action="delete-min" data-id="${m.id}">${ic("trash")}Excluir</button></div></div>`).join("")||`<div class="empty">Nenhum ministério cadastrado.</div>`;
+  const massRows=masses.map(m=>`<div class="item"><div class="item-main"><div class="item-title">${brDate(m.date)} • ${esc(m.time)} — ${esc(m.title)}</div><div class="muted">${esc(m.ministry_name||"Sem ministério atribuído")}</div></div><div class="row"><button data-action="edit-missa" data-id="${m.id}">${ic("edit")}Editar</button><button class="danger" data-action="delete-mass" data-id="${m.id}">${ic("trash")}Excluir</button></div></div>`).join("")||`<div class="empty">Nenhuma missa cadastrada.</div>`;
   const em=masses.find(m=>m.id===editingMassId)||{title:"",date:"",time:"",ministry_id:""};
   const opts=ministries.map(m=>`<option value="${m.id}" ${m.id===em.ministry_id?"selected":""}>${esc(m.name)}</option>`).join("");
   shell("Coordenação",`<div class="page-head"><div><h1>Painel da coordenação</h1><div class="muted">Gerencie ministérios, celebrações e avisos.</div></div><span class="pill">Coordenação</span></div>
@@ -69,8 +90,8 @@ function noticesPanel(){
   </form>
   <aside><b>Prévia do slide</b><div id="notice-preview" style="margin-top:8px"></div></aside></div>
   <div class="stack" style="margin-top:16px">${notices.map((x,i)=>`<div class="item"><div class="thumb">${slideBox(noticeSlides(x)[0])}</div><div class="item-main grow"><b>${esc(x.subtitle||x.title)}</b><div class="muted">${esc(x.title)}</div></div><div class="row">
-    <button data-action="notice-up" data-id="${x.id}" ${i?"":"disabled"} title="Mostrar antes">↑</button><button data-action="notice-down" data-id="${x.id}" ${i<notices.length-1?"":"disabled"} title="Mostrar depois">↓</button>
-    <button data-action="edit-notice" data-id="${x.id}">Editar</button><button class="danger" data-action="delete-notice" data-id="${x.id}">Excluir</button></div></div>`).join("")||`<div class="muted">Nenhum aviso cadastrado.</div>`}</div></section>`;
+    <button data-action="notice-up" data-id="${x.id}" ${i?"":"disabled"} title="Mostrar antes">${ic("up")}</button><button data-action="notice-down" data-id="${x.id}" ${i<notices.length-1?"":"disabled"} title="Mostrar depois">${ic("down")}</button>
+    <button data-action="edit-notice" data-id="${x.id}">${ic("edit")}Editar</button><button class="danger" data-action="delete-notice" data-id="${x.id}">${ic("trash")}Excluir</button></div></div>`).join("")||`<div class="muted">Nenhum aviso cadastrado.</div>`}</div></section>`;
 }
 function previewNotice(){
   const f=$("#notice-form"),el=$("#notice-preview");if(!f||!el)return;
@@ -87,16 +108,16 @@ function ministryView(){
   if(selectedMass){
     const m=mine.find(x=>x.id===selectedMass);if(!m){selectedMass=null;return ministryView();}
     const controls=controlAvailable(m);
-    shell("Editor",`<div class="page-head"><div><button data-action="back">← Minhas missas</button><h1 style="margin-top:12px">${esc(m.title)}</h1><div class="muted">${brDate(m.date)} • ${esc(m.time)}</div></div><button class="blue" data-action="open-control" data-id="${m.id}" id="open-control" ${controls?"":"disabled"}>Abrir controle da missa</button></div>
+    shell("Editor",`<div class="page-head"><div><button data-action="back">${ic("back")}Minhas missas</button><h1 style="margin-top:12px">${esc(m.title)}</h1><div class="muted">${brDate(m.date)} • ${esc(m.time)}</div></div><button class="blue" data-action="open-control" data-id="${m.id}" id="open-control" ${controls?"":"disabled"}>${ic("play")}Abrir controle da missa</button></div>
     ${!controls?`<div class="card"><span class="pill orange">Controle ainda indisponível</span><p class="muted">O controle será liberado cinco minutos antes do horário programado.</p></div>`:""}
-    <div class="editor-layout"><section><div class="row" style="justify-content:space-between;margin-bottom:12px"><div><b>Partes da celebração</b><div class="muted">Adicione, remova e reorganize livremente.</div></div><button data-action="add-section">+ Adicionar parte</button></div><div id="sections">${editSections.map((s,i)=>sectionEditor(s,i)).join("")}</div><button class="primary" data-action="save-sections">Salvar agora</button> <span class="muted" id="save-status">As alterações são salvas automaticamente.</span></section><aside><div class="page-head"><b>Prévia da apresentação</b><span class="pill" id="slide-count"></span></div><div class="preview-list" id="preview-list"></div></aside></div>`);
+    <div class="editor-layout"><section><div class="row" style="justify-content:space-between;margin-bottom:12px"><div><b>Partes da celebração</b><div class="muted">Adicione, remova e reorganize livremente.</div></div><button data-action="add-section">${ic("plus")}Adicionar parte</button></div><div id="sections">${editSections.map((s,i)=>sectionEditor(s,i)).join("")}</div><button class="primary" data-action="save-sections">Salvar agora</button> <span class="muted" id="save-status">As alterações são salvas automaticamente.</span></section><aside><div class="page-head"><b>Prévia da apresentação</b><span class="pill" id="slide-count"></span></div><div class="preview-list" id="preview-list"></div></aside></div>`);
     updatePreview();
     return;
   }
-  shell("Ministério",`<div class="page-head"><div><h1>Minhas missas</h1><div class="muted">Celebrações atribuídas ao seu ministério.</div></div><span class="pill">Ministério</span></div>${mine.map(m=>`<div class="item"><div class="item-main"><div class="item-title">${brDate(m.date)} • ${esc(m.time)}</div><div>${esc(m.title)}</div><div class="muted">${esc(m.ministry_name||"")}</div></div><button class="primary" data-action="edit-mass" data-id="${m.id}">Editar slides</button></div>`).join("")||`<div class="empty">Nenhuma missa atribuída ainda.</div>`}`);
+  shell("Ministério",`<div class="page-head"><div><h1>Minhas missas</h1><div class="muted">Celebrações atribuídas ao seu ministério.</div></div><span class="pill">Ministério</span></div>${mine.map(m=>`<div class="item"><div class="item-main"><div class="item-title">${brDate(m.date)} • ${esc(m.time)}</div><div>${esc(m.title)}</div><div class="muted">${esc(m.ministry_name||"")}</div></div><button class="primary" data-action="edit-mass" data-id="${m.id}">${ic("edit")}Editar slides</button></div>`).join("")||`<div class="empty">Nenhuma missa atribuída ainda.</div>`}`);
 }
-function sectionEditor(s,i){return `<div class="section-editor" data-section="${i}"><div class="section-top"><input aria-label="Nome da parte" data-field="name" value="${esc(s.name)}"><button title="Mover para cima" data-action="move-up" data-index="${i}" ${i===0?"disabled":""}>↑</button><button title="Mover para baixo" data-action="move-down" data-index="${i}" ${i===editSections.length-1?"disabled":""}>↓</button><button class="danger" data-action="remove-section" data-index="${i}">×</button></div><textarea data-field="text" placeholder="Cole aqui a letra. Uma linha em branco inicia um novo bloco de texto.">${esc(s.text)}</textarea></div>`;}
-const massList=(action,label)=>masses.map(m=>`<div class="item"><div class="item-main"><div class="item-title">${brDate(m.date)} • ${esc(m.time)}${m.id===screenMass?` <span class="pill green">No projetor</span>`:""}</div><div>${esc(m.title)}</div><div class="muted">${esc(m.ministry_name||"Sem ministério")}</div></div><button class="primary" data-action="${action}" data-id="${m.id}">${label}</button></div>`).join("")||`<div class="empty">Nenhuma missa cadastrada.</div>`;
+function sectionEditor(s,i){return `<div class="section-editor" data-section="${i}"><div class="section-top"><input aria-label="Nome da parte" data-field="name" value="${esc(s.name)}"><button title="Mover para cima" data-action="move-up" data-index="${i}" ${i===0?"disabled":""}>${ic("up")}</button><button title="Mover para baixo" data-action="move-down" data-index="${i}" ${i===editSections.length-1?"disabled":""}>${ic("down")}</button><button class="danger" title="Remover parte" data-action="remove-section" data-index="${i}">${ic("trash")}</button></div><textarea data-field="text" placeholder="Cole aqui a letra. Uma linha em branco inicia um novo bloco de texto.">${esc(s.text)}</textarea></div>`;}
+const massList=(action,label)=>masses.map(m=>`<div class="item"><div class="item-main"><div class="item-title">${brDate(m.date)} • ${esc(m.time)}${m.id===screenMass?` <span class="pill green">No projetor</span>`:""}</div><div>${esc(m.title)}</div><div class="muted">${esc(m.ministry_name||"Sem ministério")}</div></div><button class="primary" data-action="${action}" data-id="${m.id}">${ic("play")}${label}</button></div>`).join("")||`<div class="empty">Nenhuma missa cadastrada.</div>`;
 function projectorView(){
   shell("Projetor",`<div class="page-head"><div><h1>Projetor</h1><div class="muted">A missa abre sozinha 5 minutos antes, ou escolha abaixo.</div></div><span class="pill" id="offline-status">Guardando para uso sem internet...</span></div>${massList("project","Projetar")}<p class="muted">Passador USB: avançar/voltar. Teclas B ou ponto: escurecer (mostra a logo). Esc: sair da projeção.</p>`);
   offlineReady();
@@ -107,7 +128,7 @@ function offlineReady(){
   navigator.serviceWorker.ready.then(()=>set(true,online?"Pronto para funcionar sem internet":"Sem internet: usando a cópia salva"));
 }
 function soundView(){
-  shell("Som",`<div class="page-head"><div><h1>Controle do projetor</h1><div class="muted">Escolha a missa exibida e controle os slides a qualquer momento.</div></div><span class="pill">Responsável do som</span></div>${screenMass?`<div class="row" style="margin-bottom:12px"><button class="danger" data-action="screen-off">Encerrar projeção</button></div>`:`<div class="card"><span class="pill orange">O projetor está sem apresentação</span></div>`}${massList("sound-open","Mostrar e controlar")}`);
+  shell("Som",`<div class="page-head"><div><h1>Controle do projetor</h1><div class="muted">Escolha a missa exibida e controle os slides a qualquer momento.</div></div><span class="pill">Responsável do som</span></div>${screenMass?`<div class="row" style="margin-bottom:12px"><button class="danger" data-action="screen-off">${ic("stop")}Encerrar projeção</button></div>`:`<div class="card"><span class="pill orange">O projetor está sem apresentação</span></div>`}${massList("sound-open","Mostrar e controlar")}`);
 }
 function makeDeck(m){return buildDeck(m,notices);}
 function updatePreview(){
@@ -269,14 +290,14 @@ function renderControl(){
   const before=parts[liveIndex>parts[at]?.index?at:at-1],after=parts[at+1];
   const s=liveDeck[liveIndex],sound=me.role==="sound";
   const side=(label,x)=>`<div><small>${label}${x?.type==="branco"?" (slide vazio)":""}</small>${x?slideBox(x):`<div class="sbox"></div>`}</div>`;
-  app.innerHTML=`<header>${brand()}<button data-action="close-control">Voltar</button></header><main class="control-wrap"><div class="control-panel"><div class="row" style="justify-content:space-between"><b>Controle da celebração</b><span class="pill ${online?"green":"orange"}">${online?"Conectado":"Sem conexão"}</span></div>
+  app.innerHTML=`<header>${brand()}<button data-action="close-control">${ic("back")}Voltar</button></header><main class="control-wrap page-in"><div class="control-panel"><div class="row" style="justify-content:space-between"><b>Controle da celebração</b><span class="pill ${online?"green":"orange"}">${online?"Conectado":"Sem conexão"}</span></div>
   <div class="control-now"><small>SLIDE ATUAL ${liveIndex+1} / ${liveDeck.length}${s?.label?" • "+esc(s.label.toUpperCase()):""}${liveBlack?" • TELA ESCURECIDA":""}</small>${slideBox(liveBlack?{type:"descanso"}:s)}</div>
   ${sound?`<div class="row" style="justify-content:space-between;margin:8px 0"><span class="pill ${screenMass===liveMassId?"green":"orange"}">${screenMass===liveMassId?"No projetor":"Fora do projetor"}</span>${screenMass===liveMassId?`<button data-action="screen-off">Encerrar projeção</button>`:`<button data-action="sound-open" data-id="${liveMassId}">Mostrar no projetor</button>`}</div>`:""}
   <div class="control-sides">${side("ANTERIOR",liveDeck[liveIndex-1])}${side("PRÓXIMO",liveDeck[liveIndex+1])}</div>
-  <div class="control-actions"><button data-action="control-prev">← Anterior</button><button class="blue" data-action="control-next">Próximo →</button><button data-action="jump" data-index="${before?before.index:0}">⏮ Parte anterior</button><button data-action="jump" data-index="${after?after.index:liveDeck.length-1}">Próxima parte ⏭</button><button class="wide" data-action="black">${liveBlack?"☀ Restaurar tela":"◐ Escurecer tela (mostra a logo)"}</button></div>
+  <div class="control-actions"><button data-action="control-prev">${ic("back")}Anterior</button><button class="blue" data-action="control-next">Próximo${ic("next")}</button><button data-action="jump" data-index="${before?before.index:0}">${ic("prev2")}Parte anterior</button><button data-action="jump" data-index="${after?after.index:liveDeck.length-1}">Próxima parte${ic("next2")}</button><button class="wide" data-action="black">${liveBlack?ic("sun")+"Restaurar tela":ic("moon")+"Escurecer tela (mostra a logo)"}</button></div>
   <div class="control-box"><small>IR DIRETO PARA</small><div class="row" style="margin-top:8px">${parts.map((p,n)=>`<button class="${n===at?"blue":""}" data-action="jump" data-index="${p.index}">${esc(p.label)}</button>`).join("")}</div></div>
   ${sound?`<div class="control-box"><small>TODOS OS SLIDES</small><div class="all-slides">${liveDeck.map((x,i)=>`<button class="${i===liveIndex?"on":""}" data-action="jump" data-index="${i}" aria-label="Slide ${i+1}">${slideBox(x)}</button>`).join("")}</div></div>`:""}
-  </div><p class="muted" style="text-align:center;margin-top:12px">O passador USB e o celular compartilham a mesma posição dos slides.</p></main>`;
+  </div><p class="muted" style="text-align:center;margin-top:12px">O passador USB e o celular compartilham a mesma posição dos slides.</p></main>${credit()}`;
   fitSlides(app);
 }
 function clearSession(){
@@ -290,7 +311,7 @@ async function loadApp(){
     if(e.status===401){clearSession();return loginView();}
     const copy=readOffline();
     if(!copy){ // sem conexão e sem cópia: mantém o login e tenta de novo
-      app.innerHTML=`<div class="login-wrap"><div class="card login">${brand()}<p>Sem conexão. Tentando novamente...</p></div></div>`;
+      app.innerHTML=`<div class="login-wrap"><div class="login-hero">${brand()}</div><div class="card login"><p style="margin:0;text-align:center">Sem conexão. Tentando novamente...</p></div></div>`;
       return void setTimeout(loadApp,4000);
     }
     ({me,masses,notices,rev}=copy);online=false;await fontsReady;projectorView();
