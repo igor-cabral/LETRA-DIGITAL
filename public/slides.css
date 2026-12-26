@@ -1,0 +1,32 @@
+/* Slides em 1280x720, mesma proporção do "Padrão Geral NSF - 2026" (1 px = 9525 EMU). */
+@font-face{font-family:"LD Inter";src:url(/fonts/Inter-Regular.otf);font-weight:400}
+@font-face{font-family:"LD Inter";src:url(/fonts/Inter-Bold.otf);font-weight:700}
+@font-face{font-family:"LD Inter";src:url(/fonts/Inter-BoldItalic.otf);font-weight:700;font-style:italic}
+@font-face{font-family:"LD Carlito";src:url(/fonts/Carlito-Regular.ttf);font-weight:400}
+@font-face{font-family:"LD Carlito";src:url(/fonts/Carlito-Bold.ttf);font-weight:700}
+@font-face{font-family:"LD Gelasio";src:url(/fonts/Gelasio.ttf);font-weight:400 700}
+.sbox{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;background:#000}
+.slide{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;overflow:hidden;background:#000;color:#fff;text-align:left;font-family:Aptos,"LD Inter",sans-serif;line-height:1.2}
+.slide div{position:absolute;margin:0}
+.slide img{position:absolute;object-fit:contain}
+.s-pascom{left:22px;top:681px;width:103px;height:30px}
+.s-canto{left:1172px;top:668px;width:88px;height:36px}
+.s-capa{left:93px;top:110px;width:1094px;height:500px}
+.slide .t-titulo{left:40px;width:1200px;top:28px;text-align:center;font-size:70px;line-height:88px;font-weight:700;font-style:italic;white-space:nowrap}
+.t-regua{left:143px;top:120px;width:994px;height:2px;background:#90beff}
+.slide .t-letra,.slide .t-novena{left:66px;top:140px;width:1148px;height:440px;display:flex;flex-direction:column;justify-content:center;text-align:center}
+.slide .t-letra{font-size:76px}
+.slide .t-novena{font-size:54px}
+.slide .t-letra div,.slide .t-novena div{position:static;white-space:nowrap}
+.slide .i-titulo{left:0;top:8px;width:1280px;text-align:center;font-size:50px;font-weight:700;color:#c19e68}
+.i-moldura{left:46px;top:76px;width:1186px;height:580px;border:1px solid #c19e68;border-radius:20px}
+.slide .i-texto{left:76px;top:78px;width:1128px;height:578px;display:flex;flex-direction:column;justify-content:center;text-align:center;font-size:39px;line-height:1.16}
+.slide .i-texto p{margin:0 0 30px}
+.slide .i-texto p:last-child{margin:0}
+.a-circulo{left:86px;top:226px;width:269px;height:269px;border-radius:50%;border:1px solid #e0b34a}
+.a-icone{left:136px;top:275px;width:170px;height:170px}
+.slide .a-coluna{left:413px;top:77px;width:830px;height:566px;display:flex;flex-direction:column;justify-content:center;text-align:center;font-family:Calibri,"LD Carlito",sans-serif;overflow-wrap:anywhere}
+.slide .a-coluna div{position:static;white-space:pre-wrap;flex:0 0 auto}
+.a-chamada{font-size:calc(64px*var(--k,1));font-weight:700;letter-spacing:5px;margin-bottom:12px!important}
+.a-titulo{font-family:Georgia,"LD Gelasio",serif;font-size:calc(64px*var(--k,1));font-weight:700;margin:calc(28px*var(--k,1)) 0 calc(30px*var(--k,1))!important}
+.a-texto{font-size:calc(52px*var(--k,1));color:#ededed}
