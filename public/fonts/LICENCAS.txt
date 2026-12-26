@@ -1,0 +1,3 @@
+Inter, Carlito e Gelasio: fontes livres sob a SIL Open Font License 1.1 (https://openfontlicense.org).
+Inter (c) The Inter Project Authors. Carlito (c) tyPoland Lukasz Dziedzic. Gelasio (c) The Gelasio Project Authors.
+Carlito tem as mesmas medidas da Calibri, e Gelasio as da Georgia.
