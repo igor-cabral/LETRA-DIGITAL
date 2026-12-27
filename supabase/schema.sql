@@ -50,11 +50,23 @@ create table if not exists public.ld_login_attempts (key text not null, at times
 create index if not exists ld_login_attempts_key on public.ld_login_attempts(key, at);
 create index if not exists ld_masses_date on public.ld_masses(date, time);
 
+-- v0.7.0: formatação, modelos de celebração e Novena. Pode rodar de novo sem problema.
+alter table public.ld_masses add column if not exists template_id text;
+alter table public.ld_masses add column if not exists format_json text not null default '{}';
+create table if not exists public.ld_settings (key text primary key, value text not null);
+create table if not exists public.ld_templates (
+  id text primary key,
+  name text not null,
+  kind text not null default 'celebration',
+  sections_json text not null default '[]',
+  created_at timestamptz not null default now()
+);
+
 -- Ninguém acessa pelo navegador: RLS ligado sem políticas. Só o servidor (chave secreta) entra.
 do $$
 declare t text;
 begin
-  foreach t in array array['ld_ministries','ld_masses','ld_notices','ld_meta','ld_sessions','ld_screen','ld_live_states','ld_login_attempts'] loop
+  foreach t in array array['ld_ministries','ld_masses','ld_notices','ld_meta','ld_sessions','ld_screen','ld_live_states','ld_login_attempts','ld_settings','ld_templates'] loop
     execute format('alter table public.%I enable row level security', t);
     execute format('revoke all on public.%I from anon, authenticated', t);
     execute format('grant select, insert, update, delete on public.%I to service_role', t);

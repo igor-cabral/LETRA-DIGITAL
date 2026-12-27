@@ -272,10 +272,11 @@ describe("projeção", () => {
 describe("avisos", () => {
   const notice = { title: "DIA 14", subtitle: "Aviso", body: "Texto", color: "#60CAF3", icon: "alerta" };
 
-  it("a PASCOM e a coordenação gerenciam; o ministério só lê", async () => {
-    const { call, t } = await setup();
+  it("a PASCOM e a admin gerenciam; coordenação e ministério só leem", async () => {
+    const { call, t, login } = await setup();
     assert.equal((await call("POST", "/notices", { token: t.pascom, body: notice })).status, 201);
-    assert.equal((await call("POST", "/notices", { token: t.coordenador, body: notice })).status, 201);
+    assert.equal((await call("POST", "/notices", { token: await login("admin"), body: notice })).status, 201);
+    assert.equal((await call("POST", "/notices", { token: t.coordenador, body: notice })).status, 403);
     assert.equal((await call("POST", "/notices", { token: t.ministerio, body: notice })).status, 403);
     assert.equal((await call("GET", "/notices", { token: t.ministerio })).data.length, 2);
   });

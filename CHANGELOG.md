@@ -1,5 +1,16 @@
 # Histórico de versões
 
+## 0.7.0 · Admin, formatação, modelos e Novena
+
+- **Perfil Admin** (`admin` / segredo `ADMIN_PASSWORD`): tudo da coordenação, avisos, edição de qualquer celebração, montagem de slides, formatação e modelos.
+- **Permissões revistas**: coordenação não cria avisos nem altera formatação; PASCOM só vê a tela de avisos (e a API recusa o resto); som edita as letras da celebração em exibição; ministério e som não alteram partes fixas. Tabela única em `shared/roles.js`, usada pela API e pela interface.
+- **Formatação** padrão, por celebração e por slide (tamanho, cor, negrito, itálico), sem alterar o padrão geral. O visual padrão não mudou.
+- **Montagem de slides** pela Admin: editar linhas, mover, dividir, juntar e excluir slides.
+- **Modelos de celebração** com partes preenchidas pelo ministério, orações fixas e respostas da assembleia; celebrações criadas a partir deles.
+- **"Adicionar Novena - Missas Quarta-feira"** (coordenação, som, admin): modelo cadastrado e editável, inserido em qualquer celebração sem perder o conteúdo. A Novena automática das quartas continua.
+- Banco: tabelas `settings` e `templates`, colunas `template_id` e `format_json` em `masses` (SQLite migra sozinho; no Supabase, rode o `schema.sql` de novo).
+- Testes: 80 automáticos; conferido também em PostgreSQL real, offline e modo economia.
+
 ## 0.6.0 · código reorganizado
 
 Nenhuma função mudou: das 60 telas comparadas com a versão anterior, 59 ficaram idênticas ao pixel (na outra, 7 pixels de ruído de um ícone), e os fluxos de projeção, modo economia e uso sem internet passam nos mesmos testes de antes.

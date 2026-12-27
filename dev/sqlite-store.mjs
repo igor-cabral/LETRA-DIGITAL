@@ -1,4 +1,11 @@
 // Mesma interface de src/store/index.js, sobre o SQLite do Node. Só para testes e uso local.
+/** Bancos locais criados antes da v0.7.0 ganham as colunas novas (as tabelas novas o schema.sql já cria). */
+export function migrate(db) {
+  const columns = db.prepare("PRAGMA table_info(masses)").all().map(column => column.name);
+  if (!columns.includes("template_id")) db.exec("ALTER TABLE masses ADD COLUMN template_id TEXT");
+  if (!columns.includes("format_json")) db.exec("ALTER TABLE masses ADD COLUMN format_json TEXT NOT NULL DEFAULT '{}'");
+}
+
 export function sqliteStore(db) {
   const where = (w = {}) => {
     const cols = Object.keys(w);

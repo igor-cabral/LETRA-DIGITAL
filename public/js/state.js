@@ -1,6 +1,8 @@
 // Todo o estado do aplicativo, em um só lugar e dividido por assunto.
 // Os outros módulos importam estes objetos e os alteram diretamente.
 
+import { DEFAULT_FORMAT } from "./shared/format.js";
+import { defaultNovena } from "./shared/novena.js";
 import { NOTICE_COLORS } from "./shared/rules.js";
 
 export const TOKEN_KEY = "ld_token";
@@ -17,6 +19,8 @@ export const catalog = {
   masses: [],
   ministries: [],
   notices: [],
+  templates: [],       // modelos de celebração (Admin e Coordenação)
+  config: { format: DEFAULT_FORMAT, novena: defaultNovena() }, // formatação padrão e Novena
   rev: null // revisão do conteúdo: muda sempre que algo é alterado em qualquer aparelho
 };
 
@@ -27,7 +31,11 @@ export const editing = {
   massFormId: null,    // missa aberta no formulário da coordenação
   noticeId: null,      // aviso aberto no formulário
   noticeIcon: "alerta",
-  noticeColor: NOTICE_COLORS[0]
+  noticeColor: NOTICE_COLORS[0],
+  adminTab: "celebracoes", // aba aberta no painel da Admin
+  template: null,      // modelo aberto no formulário: { id, kind, name, sections }
+  slideSection: null,  // id da parte cujos slides a Admin está montando
+  pages: []            // slides dessa parte, ainda não aplicados
 };
 
 /** Apresentação em andamento (projetor) ou controle aberto (celular/som). */

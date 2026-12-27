@@ -8,5 +8,5 @@ export function soundView() {
   const status = live.screenMass
     ? `<div class="row" style="margin-bottom:12px"><button class="danger" data-action="screen-off">${ic("stop")}Encerrar projeção</button></div>`
     : `<div class="card"><span class="pill orange">O projetor está sem apresentação</span></div>`;
-  shell("Som", `${header}${status}${massList("sound-open", "Mostrar e controlar")}`);
+  shell("Som", `${header}${status}${massList("sound-open", "Mostrar e controlar", true)}`);
 }

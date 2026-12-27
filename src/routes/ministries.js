@@ -1,11 +1,12 @@
 import { reservedLogins } from "../auth.js";
 import { makeLogin, parseMinistryName } from "../domain/ministries.js";
 import { HttpError, json } from "../http.js";
+import { CAN } from "../../public/js/shared/roles.js";
 import { route } from "../router.js";
 import { hashPassword, newPin, uid } from "../security.js";
 import { touching } from "./touching.js";
 
-const MANAGERS = ["coord", "pascom"];
+const MANAGERS = CAN.manageMinistries;
 
 const list = ({ store }) => store.list("ministries", { columns: "id,name,login,created_at", order: ["name"] });
 
@@ -36,7 +37,7 @@ async function remove({ store, params }) {
 
 export const ministryRoutes = [
   route("GET", "/ministries", MANAGERS, list),
-  route("POST", "/ministries", ["coord"], create),
-  route("POST", "/ministries/:id/reset", ["coord"], resetPassword),
-  route("DELETE", "/ministries/:id", ["coord"], touching(remove))
+  route("POST", "/ministries", MANAGERS, create),
+  route("POST", "/ministries/:id/reset", MANAGERS, resetPassword),
+  route("DELETE", "/ministries/:id", MANAGERS, touching(remove))
 ];

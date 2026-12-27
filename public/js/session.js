@@ -22,7 +22,7 @@ function clearSession() {
 /** Sem internet: o projetor abre com a cópia guardada e, se estava projetando, volta ao mesmo slide. */
 async function openFromOfflineCopy(copy) {
   session.me = copy.me;
-  Object.assign(catalog, { masses: copy.masses, notices: copy.notices, rev: copy.rev });
+  Object.assign(catalog, { masses: copy.masses, notices: copy.notices, rev: copy.rev, ...(copy.config ? { config: copy.config } : {}) });
   live.online = false;
   await fontsReady;
   projectorView();

@@ -2,26 +2,28 @@
 
 import { send } from "./api.js";
 import { refresh } from "./data.js";
-import { hasUnsaved, readEditorFields, saveNow, scheduleSave } from "./editor.js";
+import { applyPages, hasUnsaved, readEditorFields, readPageFields, saveNow, scheduleSave } from "./editor.js";
 import {
   changeSlide, goHome, goTo, leaveControl, openControl, openOnProjector, publishScreen, setBlack
 } from "./live.js";
 import { signOut } from "./session.js";
-import { catalog, editing, live, resetNoticeForm } from "./state.js";
+import { isLocked } from "./shared/sections.js";
+import { catalog, editing, live, resetNoticeForm, session } from "./state.js";
 import { toast } from "./ui.js";
 import { $, $$, clone, controlAvailable, uid } from "./util.js";
-import { coordinationView } from "./views/coordination.js";
-import { ministryView } from "./views/ministry.js";
+import { showHome } from "./views/index.js";
+import { pagesFromSection } from "./views/editor.js";
 import { previewNotice } from "./views/notices.js";
+import { blankTemplate, novenaTemplate, readTemplateFields } from "./views/templates.js";
 import { soundView } from "./views/sound.js";
 import { syncNow } from "./watch.js";
 
 const scrollToForm = selector => $(selector).scrollIntoView({ block: "center" });
 
-/** Recarrega do servidor e redesenha a tela da coordenação. */
+/** Recarrega do servidor e redesenha a tela inicial (coordenação ou admin). */
 async function reloadCoordination() {
   await refresh();
-  coordinationView();
+  showHome();
 }
 
 /** Recarrega do servidor e volta à tela inicial do perfil. */
@@ -43,12 +45,12 @@ const ACTIONS = {
   },
   "edit-missa": (_button, id) => {
     editing.massFormId = id;
-    coordinationView();
+    showHome();
     scrollToForm("#mass-form");
   },
   "cancel-missa": () => {
     editing.massFormId = null;
-    coordinationView();
+    showHome();
   },
   "delete-mass": async (_button, id) => {
     if (!confirm("Excluir esta missa?")) return;
@@ -93,27 +95,30 @@ const ACTIONS = {
     previewNotice();
   },
 
-  // ministério: editor de letras
+  // editor de letras (ministério, som, coordenação e admin)
   "edit-mass": (_button, id) => {
     editing.massId = id;
+    editing.slideSection = null;
     editing.sections = clone(catalog.masses.find(m => m.id === id).sections || []);
-    ministryView();
+    showHome();
   },
   back: async () => {
     await saveNow();
     editing.massId = null;
-    ministryView();
+    editing.slideSection = null;
+    await reloadHome();
   },
   "add-section": () => {
     readEditorFields();
     editing.sections.push({ id: uid(), name: "Nova parte", text: "" });
-    ministryView();
+    showHome();
     scheduleSave();
   },
   "remove-section": button => {
     readEditorFields();
-    editing.sections.splice(Number(button.dataset.index), 1);
-    ministryView();
+    const [removed] = editing.sections.splice(Number(button.dataset.index), 1);
+    if (removed?.id === editing.slideSection) editing.slideSection = null;
+    showHome();
     scheduleSave();
   },
   "move-up": button => moveSection(button, -1),
@@ -123,10 +128,101 @@ const ACTIONS = {
     await saveNow({ force: true });
     if (!hasUnsaved()) toast("Letras salvas.");
   },
+  "add-novena": async (_button, id) => {
+    const open = editing.massId === id;
+    if (open) { readEditorFields(); await saveNow(); }
+    await send("POST", `/masses/${id}/novena`);
+    await refresh();
+    if (open) editing.sections = clone(catalog.masses.find(m => m.id === id).sections);
+    showHome();
+    toast("Novena adicionada.");
+  },
+  "edit-live": async () => {
+    const id = live.massId;
+    leaveControl();
+    editing.massId = id;
+    editing.sections = clone(catalog.masses.find(m => m.id === id).sections || []);
+    showHome();
+  },
+
+  // admin: montagem de slides e formatação
+  "slides-open": button => {
+    readEditorFields();
+    const section = editing.sections[Number(button.dataset.index)];
+    editing.slideSection = section.id;
+    editing.pages = pagesFromSection(section);
+    showHome();
+  },
+  "pages-close": () => { editing.slideSection = null; showHome(); },
+  "pages-apply": () => { applyPages(); showHome(); toast("Slides aplicados."); },
+  "pages-auto": () => {
+    readEditorFields();
+    const section = editing.sections.find(s => s.id === editing.slideSection);
+    delete section.pages;
+    delete section.pagesHash;
+    editing.slideSection = null;
+    scheduleSave();
+    showHome();
+  },
+  "page-up": button => movePage(button, -1),
+  "page-down": button => movePage(button, 1),
+  "page-delete": button => editPages(() => editing.pages.splice(Number(button.dataset.index), 1)),
+  "page-merge": button => editPages(() => {
+    const at = Number(button.dataset.index);
+    editing.pages.splice(at, 2, { ...editing.pages[at], lines: [...editing.pages[at].lines, ...editing.pages[at + 1].lines] });
+  }),
+  "page-split": button => editPages(() => {
+    const at = Number(button.dataset.index);
+    const area = document.querySelectorAll("[data-page-text]")[at];
+    const line = area.value.slice(0, area.selectionStart).split("\n").length - 1;
+    const page = editing.pages[at];
+    const cut = Math.min(Math.max(line, 1), page.lines.length - 1);
+    if (page.lines.length > 1) editing.pages.splice(at, 1, { ...page, lines: page.lines.slice(0, cut) }, { speaker: page.speaker, lines: page.lines.slice(cut) });
+  }),
+  "mass-format-reset": async () => {
+    await send("PUT", `/masses/${editing.massId}/format`, { format: {} });
+    await reloadEditor();
+  },
+  "format-reset": async () => {
+    await send("PUT", "/config/format", {});
+    await refresh();
+    showHome();
+    toast("Padrão original restaurado.");
+  },
+  "admin-tab": (_button, id) => {
+    editing.adminTab = id;
+    editing.template = id === "novena" ? novenaTemplate() : null;
+    showHome();
+  },
+
+  // admin: modelos de celebração e Novena
+  "tpl-new": () => { editing.template = blankTemplate(); showHome(); },
+  "tpl-edit": (_button, id) => {
+    const template = catalog.templates.find(t => t.id === id);
+    editing.template = { id, kind: "celebration", name: template.name, sections: clone(template.sections) };
+    showHome();
+  },
+  "tpl-cancel": () => { editing.template = null; showHome(); },
+  "tpl-delete": async (_button, id) => {
+    if (!confirm("Excluir este modelo? As celebrações já criadas não mudam.")) return;
+    await send("DELETE", `/templates/${id}`);
+    await reloadCoordination();
+  },
+  "tpl-add": () => { readTemplateFields(); editing.template.sections.push({ id: uid(), name: "Nova parte", kind: "fill", text: "" }); showHome(); },
+  "tpl-remove": button => { readTemplateFields(); editing.template.sections.splice(Number(button.dataset.index), 1); showHome(); },
+  "tpl-up": button => moveTemplatePart(button, -1),
+  "tpl-down": button => moveTemplatePart(button, 1),
+  "tpl-reset-novena": async () => {
+    if (!confirm("Voltar ao texto padrão da Novena?")) return;
+    await send("DELETE", "/templates/novena");
+    await refresh();
+    editing.template = novenaTemplate();
+    showHome();
+  },
 
   // controle e projeção
   "open-control": async (_button, id) => {
-    if (!controlAvailable(catalog.masses.find(m => m.id === id))) return toast("O controle será liberado cinco minutos antes da missa.");
+    if (session.me.role === "ministry" && !controlAvailable(catalog.masses.find(m => m.id === id))) return toast("O controle será liberado cinco minutos antes da missa.");
     await saveNow();
     await refresh();
     await openControl(id);
@@ -161,13 +257,47 @@ const ACTIONS = {
   jump: button => goTo(Number(button.dataset.index))
 };
 
+/** Ministério e som só trocam de lugar as partes livres: as fixas ficam onde estão. */
 function moveSection(button, step) {
   readEditorFields();
   const from = Number(button.dataset.index);
-  const to = from + step;
+  let to = from + step;
+  if (["ministry", "sound"].includes(session.me.role)) {
+    while (editing.sections[to] && isLocked(editing.sections[to])) to += step;
+  }
+  if (!editing.sections[to]) return;
   [editing.sections[from], editing.sections[to]] = [editing.sections[to], editing.sections[from]];
-  ministryView();
+  showHome();
   scheduleSave();
+}
+
+function editPages(change) {
+  readPageFields();
+  change();
+  showHome();
+}
+
+function movePage(button, step) {
+  editPages(() => {
+    const from = Number(button.dataset.index);
+    [editing.pages[from], editing.pages[from + step]] = [editing.pages[from + step], editing.pages[from]];
+  });
+}
+
+function moveTemplatePart(button, step) {
+  readTemplateFields();
+  const from = Number(button.dataset.index);
+  const list = editing.template.sections;
+  [list[from], list[from + step]] = [list[from + step], list[from]];
+  showHome();
+}
+
+/** Recarrega e volta ao editor da celebração aberta, mantendo as partes ainda não salvas. */
+async function reloadEditor() {
+  readEditorFields();
+  await saveNow();
+  await refresh();
+  showHome();
 }
 
 document.addEventListener("click", async event => {

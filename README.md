@@ -17,6 +17,7 @@ Os dados ficam em `.local/` (SQLite). Senhas de teste, só para o computador:
 
 | Login | Senha |
 |---|---|
+| `admin` | `admin1234` |
 | `coordenador` | `coord1234` |
 | `pascom` | `pascom1234` |
 | `projetor` | `projetor1234` |
@@ -29,59 +30,22 @@ Na internet, as senhas fixas são segredos do Cloudflare e o banco é o Supabase
 
 | Perfil | O que faz |
 |---|---|
-| Coordenação | Ministérios (login e senha automáticos), missas, avisos |
-| PASCOM | Avisos (usa o mesmo painel da coordenação; o servidor recusa o resto) |
-| Ministério | Letras das suas missas; controle pelo celular de 5 min antes até 5 h depois do início |
-| Som | Escolhe a missa do projetor e controla os slides a qualquer momento |
+| Admin | Tudo da coordenação, mais: avisos, edição de qualquer celebração, montagem de slides (texto, linhas, ordem, divisão e agrupamento), formatação padrão e por celebração, modelos de celebração, modelo da Novena |
+| Coordenação | Ministérios (login e senha automáticos), senhas, criar celebrações (inclusive por modelo), editar dados e conteúdo, "Adicionar Novena". Não cria avisos, não monta slides, não altera formatação |
+| Som | Escolhe a missa do projetor e controla os slides a qualquer momento; edita as letras da celebração em exibição; "Adicionar Novena" em qualquer celebração |
+| Ministério | Letras das suas celebrações (partes fixas e respostas ficam bloqueadas); controle pelo celular de 5 min antes até 5 h depois do início |
+| PASCOM | Só cria e edita avisos |
 | Projetor | Projeta em tela cheia; abre sozinho a missa 5 min antes; segue sem internet |
 
-## Estrutura
+A tabela de quem pode o quê fica em `public/js/shared/roles.js` e vale na API e na interface. O que cada perfil pode mudar dentro das partes de uma celebração é decidido em `mergeSections` (`src/domain/masses.js`).
 
-```
-src/                     Servidor (Cloudflare Worker)
-  index.js               Entrada: /api vai para a API, o resto para os arquivos estáticos
-  api.js                 Despacha a rota, confere o login e as permissões, trata erros
-  router.js              route(método, caminho, quem pode, função)
-  routes/                Uma rota por assunto: session, ministries, masses, notices, live
-  domain/                Regras puras: validação de missa e aviso, login de ministério, horários
-  auth.js  security.js   Entrar e abrir sessão · senhas (PBKDF2), tokens e sorteios
-  store/                 Banco atrás de uma interface única (index.js descreve o contrato)
-public/                  Navegador (arquivos estáticos)
-  js/                    Módulos ES, de baixo para cima:
-    shared/rules.js        Limites e janela do controle, usados também pelo servidor
-    state.js util.js api.js icons.js ui.js
-    slides/                Quebra de texto, montagem da missa (deck.js) e desenho (render.js)
-    data.js economy.js editor.js
-    views/                 Uma tela por arquivo
-    live.js watch.js       Apresentação ao vivo · vigia do modo economia
-    session.js actions.js forms.js keyboard.js main.js
-  css/  img/  fonts/  icons-pwa/  sw.js  manifest.webmanifest
-dev/                     Só para o computador: servidor local, banco SQLite, exemplos, gerador do sw.js
-test/                    Testes (node:test, sem dependências)
-supabase/schema.sql      Banco de produção
-```
+### Formatação, modelos e Novena
 
-**Como as peças se encaixam**
-
-- Cada tela do navegador consulta a API; a API consulta o banco **uma vez por pedido** (`store.poll` traz a sessão, a revisão do conteúdo, o projetor e a posição dos slides juntos).
-- O banco tem duas implementações com o mesmo contrato: `src/store/supabase.js` (produção) e `dev/sqlite-store.mjs` (local e testes). O servidor nunca sabe qual está usando.
-- A revisão (`rev`) sobe a cada alteração; é assim que projetor, celular e editor sabem que precisam atualizar.
-- A projeção e o controle compartilham a posição no servidor, consultada 1 vez por segundo. Fora da projeção, projetor e som não consultam nada (modo economia, em `public/js/economy.js`).
-
-## Como estender
-
-**Nova rota da API.** Crie a função em `src/routes/<assunto>.js` e registre com `route("GET", "/caminho/:id", ["coord"], função)`. O terceiro argumento é quem pode usar: `PUBLIC`, `ANY` ou a lista de perfis. Se a rota altera conteúdo, embrulhe a função em `touching(...)` para os outros aparelhos atualizarem.
-
-**Novo ícone de aviso.**
-1. Coloque o PNG (fundo transparente) em `public/img/icons/`, com nome de letras minúsculas, até 20 letras.
-2. Acrescente `nome: "Rótulo"` em `AVISO_ICONES`, em `public/js/slides/content.js`.
-3. Rode `npm run precache` (o teste avisa se esquecer).
-
-**Mudar o texto da novena ou do aviso de imagem**: `public/js/slides/content.js`.
-
-**Novo arquivo em `public/`**: rode `npm run precache` para o modo offline guardá-lo; isso também atualiza a versão do cache (vem do `package.json`).
-
-## Limites e regras
+- **Formatação** (`public/js/shared/format.js`): três grupos (títulos, letras, orações) com tamanho, cor, negrito e itálico. Ordem de precedência: padrão geral (`settings`) → formatação da celebração (`masses.format_json`) → formatação de um slide. Sem personalização, o visual é idêntico ao da 0.6.0.
+- **Tipos de parte**: `fill` (ministério preenche), `fixed` (oração fixa) e `response` (resposta da assembleia). Só `fill` pode ser alterada ou movida por ministério e som.
+- **Slides montados**: a Admin pode fixar os slides de uma parte; valem enquanto o texto não mudar (`pagesHash`), depois a divisão volta a ser automática.
+- **Modelos** (`templates`): modelos de celebração e o modelo `novena`. A Novena padrão está em `public/js/shared/novena.js` e a Admin pode personalizá-la ou voltar ao padrão.
+- **Novena**: "Adicionar Novena - Missas Quarta-feira" insere o modelo antes do canto final, depois dos avisos, sem tocar no conteúdo existente. Às quartas, sem Novena explícita, ela continua entrando sozinha como antes.
 
 Limites de tamanho e a janela do controle ficam em `public/js/shared/rules.js`. Fuso da paróquia: `TZ_OFFSET` (padrão `-03:00`). Missas são apagadas 1 dia depois do início. Login com mais de 10 tentativas erradas por aparelho (ou 50 por login) é bloqueado por 15 minutos.
 
@@ -92,16 +56,22 @@ Todas em `/api`. Sem login: `GET /health`, `POST /login`, `POST /logout`. As dem
 | Rota | Quem |
 |---|---|
 | `GET /me`, `GET /rev`, `GET /screen` | qualquer perfil |
-| `PUT /screen` | projetor, som, coordenação |
+| `PUT /screen` | projetor, som, coordenação, admin |
 | `GET /live/:massId` | qualquer perfil |
-| `PUT /live/:massId` | projetor, som, coordenação; ministério dono da missa, dentro da janela |
-| `GET /ministries` | coordenação, PASCOM |
-| `POST /ministries`, `POST /ministries/:id/reset`, `DELETE /ministries/:id` | coordenação |
+| `PUT /live/:massId` | projetor, som, coordenação, admin; ministério dono da missa, dentro da janela |
+| `GET /ministries` | coordenação, admin |
+| `POST /ministries`, `POST /ministries/:id/reset`, `DELETE /ministries/:id` | coordenação, admin |
 | `GET /masses` | todos (o ministério vê só as suas) |
-| `POST /masses`, `PATCH /masses/:id`, `DELETE /masses/:id` | coordenação |
-| `PUT /masses/:id/content` | coordenação; ministério dono da missa |
+| `POST /masses` (aceita `templateId`), `PATCH /masses/:id`, `DELETE /masses/:id` | coordenação, admin |
+| `PUT /masses/:id/content` | coordenação, admin; ministério dono; som na missa que está no projetor (cada perfil só altera o que lhe cabe) |
+| `PUT /masses/:id/format` | admin |
+| `POST /masses/:id/novena` | coordenação, som, admin |
+| `GET /config` (formatação padrão e Novena) | qualquer perfil |
+| `PUT /config/format` | admin |
+| `GET /templates` | coordenação (só celebrações), admin (todos) |
+| `POST /templates`, `PUT /templates/:id` (inclui `novena`), `DELETE /templates/:id` | admin |
 | `GET /notices` | qualquer perfil |
-| `POST /notices`, `PUT /notices/:id`, `POST /notices/:id/move`, `DELETE /notices/:id` | coordenação, PASCOM |
+| `POST /notices`, `PUT /notices/:id`, `POST /notices/:id/move`, `DELETE /notices/:id` | PASCOM, admin |
 
 ## Observações
 

@@ -16,6 +16,8 @@ CREATE TABLE IF NOT EXISTS masses (
   time TEXT NOT NULL,
   ministry_id TEXT,
   sections_json TEXT NOT NULL DEFAULT '[]',
+  template_id TEXT,
+  format_json TEXT NOT NULL DEFAULT '{}',
   created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
   FOREIGN KEY (ministry_id) REFERENCES ministries(id) ON DELETE SET NULL
 );
@@ -29,6 +31,19 @@ CREATE TABLE IF NOT EXISTS notices (
   icon TEXT NOT NULL DEFAULT 'alerta',
   position INTEGER NOT NULL DEFAULT 0,
   active INTEGER NOT NULL DEFAULT 1,
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS settings (
+  key TEXT PRIMARY KEY,
+  value TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS templates (
+  id TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  kind TEXT NOT NULL DEFAULT 'celebration',
+  sections_json TEXT NOT NULL DEFAULT '[]',
   created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 

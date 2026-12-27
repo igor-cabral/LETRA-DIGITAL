@@ -1,10 +1,11 @@
 import { listNotices, parseNotice } from "../domain/notices.js";
+import { CAN } from "../../public/js/shared/roles.js";
 import { json } from "../http.js";
 import { ANY, route } from "../router.js";
 import { uid } from "../security.js";
 import { touching } from "./touching.js";
 
-const EDITORS = ["coord", "pascom"];
+const EDITORS = CAN.manageNotices;
 
 async function create({ store, body }) {
   const notice = parseNotice(await body());

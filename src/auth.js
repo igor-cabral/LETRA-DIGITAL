@@ -5,6 +5,7 @@ const SESSION_SECONDS = 14 * 24 * 60 * 60;
 
 // Perfis com usuário fixo. A senha de cada um é um segredo do Cloudflare; o usuário pode ser trocado por variável.
 const FIXED_ROLES = [
+  { role: "admin", user: "admin", userVar: "ADMIN_USER", secretVar: "ADMIN_PASSWORD" },
   { role: "coord", user: "coordenador", userVar: "COORD_USER", secretVar: "COORD_PASSWORD" },
   { role: "projector", user: "projetor", userVar: "PROJECTOR_USER", secretVar: "PROJECTOR_PASSWORD" },
   { role: "sound", user: "som", userVar: "SOUND_USER", secretVar: "SOUND_PASSWORD" },

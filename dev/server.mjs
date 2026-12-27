@@ -9,7 +9,7 @@ import { DatabaseSync } from "node:sqlite";
 import { fileURLToPath } from "node:url";
 import worker from "../src/index.js";
 import { hashPassword } from "../src/security.js";
-import { sqliteStore } from "./sqlite-store.mjs";
+import { migrate, sqliteStore } from "./sqlite-store.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const publicDir = path.join(root, "public");
@@ -20,6 +20,7 @@ const port = Number(process.env.PORT || 8787);
 mkdirSync(path.join(root, ".local"), { recursive: true });
 const db = new DatabaseSync(path.join(root, ".local", "letradigital.sqlite"));
 db.exec(read("dev/schema.sql"));
+migrate(db);
 if (process.argv.includes("--exemplo")) db.exec(read("dev/exemplos/avisos-2026-12-13.sql"));
 
 // Ministério de teste já pronto (não recria se você mudar a senha; volta se for excluído).
@@ -53,6 +54,7 @@ const assets = {
 
 const env = {
   COORD_PASSWORD: "coord1234", PROJECTOR_PASSWORD: "projetor1234", PASCOM_PASSWORD: "pascom1234", SOUND_PASSWORD: "som1234",
+  ADMIN_PASSWORD: "admin1234",
   ...devVars,
   STORE: sqliteStore(db),
   ASSETS: assets

@@ -1,10 +1,11 @@
+import { CAN } from "../../public/js/shared/roles.js";
 import { inControlWindow } from "../../public/js/shared/rules.js";
 import { massStart } from "../domain/schedule.js";
 import { HttpError } from "../http.js";
 import { ANY, route } from "../router.js";
 
 // Quem opera a projeção a qualquer momento. O ministério só pode controlar a própria missa, na janela de horário.
-const OPERATORS = ["projector", "sound", "coord"];
+const OPERATORS = CAN.operate;
 const MAX_SLIDE_INDEX = 5000;
 
 const screenOf = state => ({ massId: state.screen?.massId || null, seq: Number(state.screen?.seq || 0) });

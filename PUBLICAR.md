@@ -26,6 +26,8 @@ git push -u origin main
 Confirme que `.dev.vars` e `.local/` não foram enviados (o `.gitignore` já os exclui).
 O repositório pode ficar **privado**: ele tem conteúdo da paróquia e senhas de teste nos exemplos.
 
+> **Atualizando da 0.6.x para a 0.7.0:** rode de novo o `supabase/schema.sql` no SQL Editor (é seguro repetir: só acrescenta as tabelas `ld_settings`, `ld_templates` e duas colunas em `ld_masses`) e crie o segredo `ADMIN_PASSWORD` antes do deploy.
+
 ## 3. Site (Cloudflare)
 
 1. Cloudflare → **Workers & Pages → Create → Import a repository** e escolha `LETRA-DIGITAL`.
@@ -35,6 +37,7 @@ O repositório pode ficar **privado**: ele tem conteúdo da paróquia e senhas d
 | Nome | Valor |
 |---|---|
 | `SUPABASE_SECRET_KEY` | a chave `sb_secret_...` |
+| `ADMIN_PASSWORD` | senha do login `admin` (novo na 0.7.0) |
 | `COORD_PASSWORD` | senha do login `coordenador` |
 | `PASCOM_PASSWORD` | senha do login `pascom` |
 | `PROJECTOR_PASSWORD` | senha do login `projetor` |

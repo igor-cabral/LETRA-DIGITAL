@@ -22,7 +22,7 @@ function noticeBody(slide) {
 const BODIES = {
   capa: () => `<img class="s-capa" src="${LOGO}" alt="Paróquia Nossa Senhora de Fátima">`,
   canto: s => `<div class="t-titulo">${esc(s.title)}</div><div class="t-regua"></div><div class="t-letra">${textLines(s.lines)}</div>`,
-  novena: s => `<div class="t-titulo">Novena${s.speaker ? ` · ${esc(s.speaker)}` : " a Nossa Senhora"}</div><div class="t-regua"></div><div class="t-novena">${textLines(s.lines)}</div>`,
+  novena: s => `<div class="t-titulo">${esc(s.title)}</div><div class="t-regua"></div><div class="t-novena">${textLines(s.lines)}</div>`,
   imagem: () => `<div class="i-titulo">AVISO</div><div class="i-moldura"></div><div class="i-texto">${AVISO_IMAGEM}</div>`,
   aviso: noticeBody
 };
@@ -34,7 +34,8 @@ export function slideHTML(slide) {
     return `<div class="slide tipo-descanso"><img class="s-capa" src="${LOGO}" alt="Paróquia Nossa Senhora de Fátima"></div>`;
   }
   const body = BODIES[slide.type]?.(slide) ?? "";
-  return `<div class="slide tipo-${slide.type}"><img class="s-pascom" src="/img/pascom.png" alt="PASCOM"><img class="s-canto" src="${LOGO}" alt="">${body}</div>`;
+  const style = slide.style ? ` style="${esc(slide.style)}"` : "";
+  return `<div class="slide tipo-${slide.type}"${style}><img class="s-pascom" src="/img/pascom.png" alt="PASCOM"><img class="s-canto" src="${LOGO}" alt="">${body}</div>`;
 }
 
 export const slideBox = slide => `<div class="sbox">${slideHTML(slide)}</div>`;

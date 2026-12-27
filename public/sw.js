@@ -2,7 +2,7 @@
 // Com conexão, sempre busca a versão mais nova; sem conexão, usa a cópia guardada.
 
 // ── gerado por `node dev/precache.mjs` (rode de novo ao adicionar arquivos em public/) ──
-const CACHE = "letradigital-0.6.0";
+const CACHE = "letradigital-0.7.0";
 const FILES = [
   "/",
   "/apple-touch-icon.png",
@@ -80,7 +80,11 @@ const FILES = [
   "/js/live.js",
   "/js/main.js",
   "/js/session.js",
+  "/js/shared/format.js",
+  "/js/shared/novena.js",
+  "/js/shared/roles.js",
   "/js/shared/rules.js",
+  "/js/shared/sections.js",
   "/js/slides/content.js",
   "/js/slides/deck.js",
   "/js/slides/fonts.js",
@@ -89,15 +93,20 @@ const FILES = [
   "/js/state.js",
   "/js/ui.js",
   "/js/util.js",
+  "/js/views/admin.js",
   "/js/views/control.js",
   "/js/views/coordination.js",
+  "/js/views/editor.js",
+  "/js/views/format.js",
   "/js/views/index.js",
   "/js/views/login.js",
   "/js/views/mass-list.js",
   "/js/views/ministry.js",
   "/js/views/notices.js",
+  "/js/views/pascom.js",
   "/js/views/projector.js",
   "/js/views/sound.js",
+  "/js/views/templates.js",
   "/js/watch.js",
   "/manifest.webmanifest"
 ];

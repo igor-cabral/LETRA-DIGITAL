@@ -8,8 +8,10 @@ import { signIn } from "./session.js";
 import { editing, resetNoticeForm } from "./state.js";
 import { toast } from "./ui.js";
 import { $, $$ } from "./util.js";
-import { coordinationView } from "./views/coordination.js";
+import { showHome } from "./views/index.js";
+import { previewFormat, readFormatForm } from "./views/format.js";
 import { previewNotice } from "./views/notices.js";
+import { novenaTemplate, readTemplateFields } from "./views/templates.js";
 
 const MAX_UPLOADED_ICON_SIDE = 400;
 
@@ -19,7 +21,7 @@ const SUBMIT = {
   "min-form": async data => {
     const ministry = await send("POST", "/ministries", data);
     await refresh();
-    coordinationView();
+    showHome();
     alert(`Acesso criado!\nLogin: ${ministry.login}\nSenha: ${ministry.password}\nAnote e entregue ao ministério.`);
   },
 
@@ -28,8 +30,36 @@ const SUBMIT = {
     await (id ? send("PATCH", `/masses/${id}`, data) : send("POST", "/masses", data));
     editing.massFormId = null;
     await refresh();
-    coordinationView();
-    toast(id ? "Missa atualizada." : "Missa cadastrada.");
+    showHome();
+    toast(id ? "Missa atualizada." : "Celebração cadastrada.");
+  },
+
+  "template-form": async () => {
+    readTemplateFields();
+    const { id, kind, name, sections } = editing.template;
+    const body = { name: kind === "novena" ? "Novena" : name, sections };
+    await (id ? send("PUT", `/templates/${id}`, body) : send("POST", "/templates", body));
+    editing.template = null;
+    await refresh();
+    if (kind === "novena") editing.template = novenaTemplate();
+    showHome();
+    toast("Modelo salvo.");
+  },
+
+  "format-form": async (_data, form) => {
+    await send("PUT", "/config/format", readFormatForm(form));
+    await refresh();
+    showHome();
+    toast("Padrão salvo.");
+  },
+
+  "mass-format-form": async (_data, form) => {
+    await send("PUT", `/masses/${editing.massId}/format`, { format: readFormatForm(form) });
+    readEditorFields();
+    await saveNow();
+    await refresh();
+    showHome();
+    toast("Formatação da celebração salva.");
   },
 
   "notice-form": async data => {
@@ -48,7 +78,7 @@ document.addEventListener("submit", async event => {
   const form = event.target;
   if (!Object.hasOwn(SUBMIT, form.id)) return;
   try {
-    await SUBMIT[form.id](Object.fromEntries(new FormData(form)));
+    await SUBMIT[form.id](Object.fromEntries(new FormData(form)), form);
   } catch (error) {
     if (form.id === "login-form") $("#login-error").textContent = error.message;
     else toast(error.message);
@@ -56,16 +86,30 @@ document.addEventListener("submit", async event => {
 });
 
 document.addEventListener("input", event => {
-  if (event.target.closest(".section-editor")) {
+  if (event.target.closest("#sections")) {
     readEditorFields();
     updatePreview();
     scheduleSave();
   }
+  if (event.target.closest("#template-form")) readTemplateFields();
+  const formatForm = event.target.closest("[data-format-form]");
+  if (formatForm) previewFormat(formatForm);
   if (event.target.closest("#notice-form") && event.target.type !== "file") previewNotice();
 });
 
 /** Ícone próprio de um aviso: reduz a imagem e guarda como PNG dentro do próprio aviso. */
 document.addEventListener("change", async event => {
+  if (event.target.closest("#sections") && event.target.dataset.field === "kind") {
+    readEditorFields();
+    updatePreview();
+    scheduleSave();
+  }
+  if (event.target.closest("#template-form")) readTemplateFields();
+  const formatForm = event.target.closest("[data-format-form]");
+  if (formatForm && event.target.dataset.groupOn) {
+    event.target.closest("[data-group]").querySelectorAll("[data-f]").forEach(input => { input.disabled = !event.target.checked; });
+    previewFormat(formatForm);
+  }
   const file = event.target.id === "icon-file" && event.target.files[0];
   if (!file) return;
   try {

@@ -7,6 +7,7 @@ import { listenText, listening } from "./economy.js";
 import { autoOpen, followScreen } from "./live.js";
 import { catalog, editing, live, session, sync } from "./state.js";
 import { $, controlAvailable } from "./util.js";
+import { showHome } from "./views/index.js";
 import { ministryView } from "./views/ministry.js";
 import { projectorView } from "./views/projector.js";
 import { soundView } from "./views/sound.js";
@@ -30,19 +31,16 @@ export async function syncNow() {
 /** Redesenha a tela do perfil depois de o conteúdo mudar em outro aparelho. */
 function showUpdates() {
   const { role } = session.me;
-  if (role === "projector") projectorView();
-  else if (role === "sound") soundView();
-  else if (role === "ministry") {
-    if (!editing.massId) ministryView();
-    else if ($("#preview-list")) { // não sobrescreve o que está sendo digitado: só atualiza a prévia
-      if (catalog.masses.some(m => m.id === editing.massId)) updatePreview();
-      else {
-        editing.massId = null;
-        ministryView();
-      }
-    }
+  if (role === "projector") return projectorView();
+  if (editing.massId) { // não sobrescreve o que está sendo digitado: só atualiza a prévia
+    if (!$("#preview-list")) return;
+    if (catalog.masses.some(m => m.id === editing.massId)) return updatePreview();
+    editing.massId = null;
+    return showHome();
   }
-  // coordenação e PASCOM não são redesenhadas, para não apagar formulários em preenchimento
+  if (role === "sound") soundView();
+  else if (role === "ministry") ministryView();
+  // coordenação, admin e PASCOM não são redesenhadas, para não apagar formulários em preenchimento
 }
 
 /** A cada 5 s: abre a missa no projetor, atualiza prévias e libera o botão de controle. */

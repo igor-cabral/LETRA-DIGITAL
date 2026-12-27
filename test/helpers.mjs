@@ -6,14 +6,14 @@ import { sqliteStore } from "../dev/sqlite-store.mjs";
 
 const schema = readFileSync(new URL("../dev/schema.sql", import.meta.url), "utf8");
 
-const PASSWORDS = { coordenador: "coord1234", pascom: "pascom1234", projetor: "projetor1234", som: "som1234" };
+const PASSWORDS = { coordenador: "coord1234", pascom: "pascom1234", projetor: "projetor1234", som: "som1234", admin: "admin1234" };
 
 export function createApp(extraEnv = {}) {
   const db = new DatabaseSync(":memory:");
   db.exec(schema);
   const env = {
     COORD_PASSWORD: PASSWORDS.coordenador, PASCOM_PASSWORD: PASSWORDS.pascom,
-    PROJECTOR_PASSWORD: PASSWORDS.projetor, SOUND_PASSWORD: PASSWORDS.som,
+    PROJECTOR_PASSWORD: PASSWORDS.projetor, SOUND_PASSWORD: PASSWORDS.som, ADMIN_PASSWORD: PASSWORDS.admin,
     STORE: sqliteStore(db), ASSETS: { fetch: () => new Response("asset") },
     ...extraEnv
   };

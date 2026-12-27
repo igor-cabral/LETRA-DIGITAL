@@ -110,6 +110,47 @@ describe("montagem da missa", () => {
   });
 });
 
+describe("formatação, tipos de parte e slides montados", () => {
+  const sections = [part("e", "Entrada", "oi"), part("f", "Canto Final", "adeus")];
+  const hash = async text => (await import("../public/js/shared/sections.js")).textHash(text);
+
+  it("sem personalização nenhum slide leva estilo; o padrão geral e o da missa entram em cascata", () => {
+    assert.ok(buildDeck(mass(SUNDAY, sections), []).every(slide => !slide.style));
+    const config = { format: { title: { size: 70, color: "#ffffff", bold: true, italic: true }, song: { size: 90, color: "#ffffff", bold: false, italic: false }, prayer: { size: 54, color: "#ffffff", bold: false, italic: false } } };
+    const general = buildDeck(mass(SUNDAY, sections), [], config).find(s => s.type === "canto");
+    assert.equal(general.style, "--bd-size:90px");
+    const own = buildDeck({ ...mass(SUNDAY, sections), format: { song: { size: 60, color: "#ff0000" } } }, [], config).find(s => s.type === "canto");
+    assert.equal(own.style, "--bd-size:60px;--bd-color:#ff0000");
+  });
+
+  it("formatação de um slide só vale para ele", async () => {
+    const text = "um\n\ndois";
+    const manual = { ...part("e", "Entrada", text), pages: [{ lines: ["um"], format: { body: { size: 40 } } }, { lines: ["dois"] }], pagesHash: await hash(text) };
+    const songs = buildDeck(mass(SUNDAY, [manual]), []).filter(s => s.type === "canto");
+    assert.deepEqual(songs.map(s => s.style), ["--bd-size:40px", undefined]);
+  });
+
+  it("slides montados valem só enquanto o texto não muda; depois volta ao automático", async () => {
+    const text = "a\nb\nc";
+    const manual = { ...part("e", "Entrada", text), pages: [{ lines: ["a"] }, { lines: ["b", "c"] }], pagesHash: await hash(text) };
+    const count = section => buildDeck(mass(SUNDAY, [section]), []).filter(s => s.type === "canto").length;
+    assert.equal(count(manual), 2);
+    assert.equal(count({ ...manual, text: "a\nb\nc\nd" }), 1);
+  });
+
+  it("parte fixa e resposta viram slides de oração com quem fala; a Novena explícita não duplica a de quarta", () => {
+    const fixed = { ...part("p", "Oração inicial", "Dirigente: Em nome do Pai."), kind: "fixed" };
+    const response = { ...part("r", "Resposta", "Amém."), kind: "response" };
+    const deck = buildDeck(mass(SUNDAY, [fixed, response]), []);
+    const prayers = deck.filter(s => s.type === "novena");
+    assert.deepEqual(prayers.map(s => s.title), ["Oração inicial · Dirigente", "Resposta · Todos"]);
+    const novena = { ...part("n", "Novena", "Todos: Ave Maria."), kind: "fixed", placement: "after-notices", source: "novena", heading: "Novena a Nossa Senhora" };
+    const wed = buildDeck(mass(WEDNESDAY, [part("e", "Entrada", "oi"), novena, part("f", "Canto Final", "x")]), []);
+    assert.equal(wed.filter(s => s.label === "Novena").length, 1);
+    assert.deepEqual(labels(wed).filter(Boolean).slice(-2), ["Novena", "Canto Final"]);
+  });
+});
+
 describe("avisos", () => {
   it("aviso curto é um slide só", () => {
     assert.equal(noticeSlides(notice("n1")).length, 1);
